@@ -62,6 +62,10 @@ export default function Home() {
     ? links.filter((link) => link.tags.includes(selectedTag))
     : links;
 
+  const exportHref = selectedTag
+    ? `/api/links/export?tag=${encodeURIComponent(selectedTag)}`
+    : "/api/links/export";
+
   const inputClass = "w-full rounded border border-gray-300 p-2 text-black";
 
   return (
@@ -127,6 +131,13 @@ export default function Home() {
           ))}
         </div>
       )}
+
+      <a
+        href={exportHref}
+        className="mb-4 inline-block rounded border border-gray-300 px-3 py-1 text-sm"
+      >
+        마크다운으로 내보내기{selectedTag ? ` (#${selectedTag})` : ""}
+      </a>
 
       <ul className="space-y-4">
         {visibleLinks.map((link) => (
