@@ -1,7 +1,9 @@
-import clientPromise from "@/lib/mongodb";
+import getClient from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const db = (await clientPromise).db("trendboard");
+  const db = (await getClient()).db("trendboard");
   const links = await db
     .collection("links")
     .find()
@@ -15,7 +17,7 @@ export async function POST(request) {
   if (!title || !url) {
     return Response.json({ error: "title, url은 필수예요" }, { status: 400 });
   }
-  const db = (await clientPromise).db("trendboard");
+  const db = (await getClient()).db("trendboard");
   const doc = {
     title,
     url,
