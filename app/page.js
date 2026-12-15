@@ -7,6 +7,7 @@ const emptyForm = { title: "", url: "", memo: "", tags: "" };
 export default function Home() {
   const [links, setLinks] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
 
   async function load() {
     const res = await fetch("/api/links");
@@ -19,21 +20,40 @@ export default function Home() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    await fetch("/api/links", {
-      method: "POST",
+    const payload = {
+      title: form.title,
+      url: form.url,
+      memo: form.memo,
+      tags: form.tags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+    };
+    await fetch(editingId ? `/api/links/${editingId}` : "/api/links", {
+      method: editingId ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: form.title,
-        url: form.url,
-        memo: form.memo,
-        tags: form.tags
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-      }),
+      body: JSON.stringify(payload),
     });
     setForm(emptyForm);
+    setEditingId(null);
     load();
+  }
+
+  async function handleDelete(id) {
+    if (!confirm("삭제할까요?")) return;
+    await fetch(`/api/links/${id}`, { method: "DELETE" });
+    load();
+  }
+
+  function startEdit(link) {
+    setEditingId(link._id);
+    setForm({
+      title: link.title,
+      url: link.url,
+      memo: link.memo,
+      tags: link.tags.join(", "),
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const inputClass = "w-full rounded border border-gray-300 p-2 text-black";
@@ -70,7 +90,7 @@ export default function Home() {
           onChange={(e) => setForm({ ...form, tags: e.target.value })}
         />
         <button className="rounded bg-blue-600 px-4 py-2 text-white">
-          저장
+          {editingId ? "수정 완료" : "저장"}
         </button>
       </form>
 
@@ -95,6 +115,20 @@ export default function Home() {
                   #{tag}
                 </span>
               ))}
+            </div>
+            <div className="mt-3 flex gap-3 text-sm">
+              <button
+                onClick={() => startEdit(link)}
+                className="text-gray-500 underline"
+              >
+                수정
+              </button>
+              <button
+                onClick={() => handleDelete(link._id)}
+                className="text-red-500 underline"
+              >
+                삭제
+              </button>
             </div>
           </li>
         ))}
