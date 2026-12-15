@@ -8,6 +8,7 @@ export default function Home() {
   const [links, setLinks] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
+  const [selectedTag, setSelectedTag] = useState(null);
 
   async function load() {
     const res = await fetch("/api/links");
@@ -56,6 +57,11 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const allTags = [...new Set(links.flatMap((link) => link.tags))];
+  const visibleLinks = selectedTag
+    ? links.filter((link) => link.tags.includes(selectedTag))
+    : links;
+
   const inputClass = "w-full rounded border border-gray-300 p-2 text-black";
 
   return (
@@ -94,8 +100,36 @@ export default function Home() {
         </button>
       </form>
 
+      {allTags.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          <button
+            onClick={() => setSelectedTag(null)}
+            className={`rounded px-3 py-1 text-sm ${
+              selectedTag === null
+                ? "bg-blue-600 text-white"
+                : "bg-gray-200 text-black"
+            }`}
+          >
+            전체
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`rounded px-3 py-1 text-sm ${
+                selectedTag === tag
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-200 text-black"
+              }`}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+
       <ul className="space-y-4">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <li key={link._id} className="rounded border border-gray-300 p-4">
             <a
               href={link.url}
@@ -108,12 +142,13 @@ export default function Home() {
             {link.memo && <p className="mt-1 text-sm">{link.memo}</p>}
             <div className="mt-2 flex gap-2">
               {link.tags.map((tag) => (
-                <span
+                <button
                   key={tag}
+                  onClick={() => setSelectedTag(tag)}
                   className="rounded bg-gray-200 px-2 py-0.5 text-xs text-black"
                 >
                   #{tag}
-                </span>
+                </button>
               ))}
             </div>
             <div className="mt-3 flex gap-3 text-sm">
